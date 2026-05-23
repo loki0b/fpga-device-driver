@@ -1,14 +1,18 @@
 #include <linux/pci.h>
 #include <linux/module.h>
+#include <linux/printk.h>
+#include "fpga_driver.h"
 
+#define DRIVER_NAME "fpga_pci_driver"
 #define VENDOR_ID 0
 #define DEVICE_ID 0
 #define BAR 0
-#define DRIVER_NAME "my_driver"
 
 void __iomem *iomem;
 
 static int probe(struct pci_dev *dev, const struct pci_device_id *id) {
+    printk(KERN_INFO "pci_driver_probe\n");
+
     int ret = pci_enable_device(dev); // Initialize a device before it's used by a driver
     if (ret < 0) return ret;
     
@@ -34,6 +38,8 @@ static int probe(struct pci_dev *dev, const struct pci_device_id *id) {
 
 // Undo everything the probe function does
 static void remove(struct pci_dev *dev) {
+    printk(KERN_INFO "pci_driver_remove\n");
+
     pci_iounmap(dev, iomem);
     pci_release_region(dev, BAR);
     pci_disable_device(dev);
@@ -49,12 +55,22 @@ static struct pci_driver _pci_driver = {
     .remove = remove
 };
 
-static int __init init(void) {
-    return pci_register_driver(&_pci_driver);
+static int __init pci_driver_init(void) {
+    printk(KERN_INFO "pci_driver_init\n");
+
+    int ret = char_driver_init();
+    if (ret < 0) return ret;
+
+    ret = pci_register_driver(&_pci_driver);
+    if (ret < 0) char_driver_exit();
+
+    return ret;
 }
 
-static void __exit _exit(void) {
+static void __exit pci_driver_exit(void) {
+    printk(KERN_INFO "pci_driver_exit\n");
     pci_unregister_driver(&_pci_driver);
+    char_driver_exit();
 }
 
 MODULE_DESCRIPTION("FPGA PIO Driver");
@@ -63,5 +79,5 @@ MODULE_LICENSE("GPL");
 
 
 
-module_init(init);
-module_exit(_exit);
+module_init(pci_driver_init);
+module_exit(pci_driver_exit);
