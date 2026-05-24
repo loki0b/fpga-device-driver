@@ -1,0 +1,48 @@
+#include <linux/printk.h>
+#include <linux/uaccess.h>
+#include <linux/io.h>
+#include "fpga_driver.h"
+
+int open(struct inode* inode, struct file* file) {
+    printk(KERN_INFO "fpga_open");
+
+    return 0;
+}
+
+int release(struct inode* inode, struct file* file) {
+    printk(KERN_INFO "fpga_release");
+
+    return 0;
+}
+
+// asm
+ssize_t read(struct file* file, char __user *user_buffer, size_t size, loff_t *offset) {
+    u32 data;
+    size_t bytes_to_read = sizeof(data);
+
+    if (*offset >= bytes_to_read) return 0;
+    if (size < bytes_to_read) return -EINVAL;
+
+    data = ioread32(iomem + *offset);
+
+    if (copy_to_user(user_buffer, &data, bytes_to_read)) return -EFAULT;
+
+    *offset += bytes_to_read;
+
+    return bytes_to_read;
+}
+
+ssize_t write(struct file* file, const char __user *user_buffer, size_t size, loff_t *offset) {
+    u32 data;
+    size_t bytes_to_write = sizeof(data);
+
+    if (size < bytes_to_write) return -EINVAL;
+    
+    if (copy_from_user(&data, user_buffer, bytes_to_write)) return -EFAULT;
+
+    iowrite32(data, iomem + *offset);
+
+    *offset += bytes_to_write;
+
+    return bytes_to_write;
+}
