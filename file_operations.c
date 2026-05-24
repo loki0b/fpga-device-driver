@@ -15,15 +15,15 @@ int release(struct inode* inode, struct file* file) {
     return 0;
 }
 
-// asm
 ssize_t read(struct file* file, char __user *user_buffer, size_t size, loff_t *offset) {
     u32 data;
     size_t bytes_to_read = sizeof(data);
 
     if (*offset >= bytes_to_read) return 0;
     if (size < bytes_to_read) return -EINVAL;
-
-    data = ioread32(iomem + *offset);
+    
+    // asm implementation
+    data = asm_ioread32(iomem, (unsigned int)*offset);
 
     if (copy_to_user(user_buffer, &data, bytes_to_read)) return -EFAULT;
 
@@ -40,7 +40,7 @@ ssize_t write(struct file* file, const char __user *user_buffer, size_t size, lo
     
     if (copy_from_user(&data, user_buffer, bytes_to_write)) return -EFAULT;
 
-    iowrite32(data, iomem + *offset);
+    asm_iowrite32(data, iomem, (unsigned int)*offset);
 
     *offset += bytes_to_write;
 
