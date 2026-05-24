@@ -8,7 +8,7 @@
 #define DEVICE_ID 0
 #define BAR 0
 
-void __iomem *iomem;
+void __iomem *iomem; // FPGA peripherals base addr
 
 static int probe(struct pci_dev *dev, const struct pci_device_id *id) {
     printk(KERN_INFO "pci_driver_probe\n");

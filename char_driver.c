@@ -16,6 +16,10 @@ static struct cdev _cdev;
 static struct class* _class;
 static struct file_operations fops = {
     .owner = THIS_MODULE,
+    .open = open,
+    .release = release,
+    .read = read,
+    .write = write
 };
 
 int char_driver_init(void) {
