@@ -16,6 +16,8 @@ int release(struct inode* inode, struct file* file) {
 }
 
 ssize_t read(struct file* file, char __user *user_buffer, size_t size, loff_t *offset) {
+    printk(KERN_INFO "fpga_read");
+    
     u32 data;
     size_t bytes_to_read = sizeof(data);
 
@@ -33,13 +35,16 @@ ssize_t read(struct file* file, char __user *user_buffer, size_t size, loff_t *o
 }
 
 ssize_t write(struct file* file, const char __user *user_buffer, size_t size, loff_t *offset) {
+    printk(KERN_INFO "fpga_write");
+    
     u32 data;
     size_t bytes_to_write = sizeof(data);
 
     if (size < bytes_to_write) return -EINVAL;
     
     if (copy_from_user(&data, user_buffer, bytes_to_write)) return -EFAULT;
-
+    
+    // asm implementation
     asm_iowrite32((unsigned int)data, iomem, (unsigned int)*offset);
 
     *offset += bytes_to_write;
