@@ -40,7 +40,7 @@ ssize_t write(struct file* file, const char __user *user_buffer, size_t size, lo
     
     if (copy_from_user(&data, user_buffer, bytes_to_write)) return -EFAULT;
 
-    asm_iowrite32(data, iomem, (unsigned int)*offset);
+    asm_iowrite32((unsigned int)data, iomem, (unsigned int)*offset);
 
     *offset += bytes_to_write;
 

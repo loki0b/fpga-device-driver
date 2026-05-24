@@ -5,7 +5,7 @@
 
 extern void __iomem* iomem;
 extern unsigned int asm_ioread32(void __iomem* iomem, unsigned int offset);
-extern void asm_iowrite32(void __iomem* iomem, unsigned int offset);
+extern void asm_iowrite32(unsigned int data, void __iomem* iomem, unsigned int offset);
 
 int char_driver_init(void);
 void char_driver_exit(void);
