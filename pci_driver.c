@@ -4,8 +4,8 @@
 #include "fpga_driver.h"
 
 #define DRIVER_NAME "fpga_pci_driver"
-#define VENDOR_ID 0
-#define DEVICE_ID 0
+#define VENDOR_ID 0x00001172
+#define DEVICE_ID 0x00000004
 #define BAR 0
 
 void __iomem *iomem; // FPGA peripherals base addr
