@@ -1,17 +1,13 @@
 section .text
 global asm_iowrite32
+extern __x86_return_thunk
 
 asm_iowrite32:
-    enter 0, 0
-    push ebx
+    ;rdi = data                 ; mov ebx, dword [ebp + 0x08]
+    ;rsi = iomem                ; mov ecx, dword [ebp + 0x0c]
+    ;rdx = offset               ; mov edx, dword [ebp + 0x10]
 
-    mov ebx, dword [ebp + 0x08] ; data
-    mov ecx, dword [ebp + 0x0c] ; iomem
-    mov edx, dword [ebp + 0x10] ; offset
+    mov dword [rsi + rdx], edi
 
-    mov dword [ecx + edx], ebx
-    
-    pop ebx
-    leave
-
-    ret
+    jmp __x86_return_thunk
+    int3

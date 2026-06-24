@@ -5,7 +5,8 @@ KVERSION=$(shell uname -r)
 COMMAND=make -C /lib/modules/$(KVERSION)/build M=$(PWD)
 
 $(obj)/%.o: $(src)/%.asm
-	nasm -f elf32 $< -o $@
+	nasm -f elf64 $< -o $@
+	@echo "cmd_$@ := nasm -f elf64 $< -o $@" > $(@D)/.$(@F).cmd
 
 all:
 	$(COMMAND) modules
